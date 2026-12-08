@@ -257,7 +257,6 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
 
 <header>
   <h1><span class="m">구슬</span> <span class="m">주머니</span> 내기</h1>
-  <p class="sub">주머니 속 구슬을 세는 사람이 이긴다!</p>
 </header>
 
 <!-- 설정 -->
@@ -277,7 +276,7 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
     <label class="toggle">
       <input type="checkbox" id="helperChk">
       <span class="sw"></span>
-      <span>확률 도우미 켜기<small>색마다 나올 확률과 유리한지 불리한지를 보여 줘요. 처음엔 끄고 직접 세어 보세요!</small></span>
+      <span>확률 도우미 켜기<small>색마다 확률과 유리·불리를 보여 줘요</small></span>
     </label>
   </div>
 
@@ -288,11 +287,6 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
     <li>뽑은 구슬은 <b>다시 넣지 않아요.</b> 그래서 판마다 확률이 달라져요!</li>
     <li>배당은 처음 개수로 정해져서 끝까지 그대로예요. 남은 구슬을 세면 유리한 순간이 보여요.</li>
   </ol>
-
-  <div class="example">
-    <span class="mb yellow"></span>
-    <span>처음 12개 중 노랑이 2개면 배당은 <b>12 ÷ 2 = ×6</b>. 노랑에 2칩을 걸어 맞히면 12칩을 돌려받아요.</span>
-  </div>
 
   <div class="center"><button class="btn main big" id="startBtn">게임 시작!</button></div>
 </section>
@@ -316,7 +310,6 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
       </div>
       <div class="rows" id="rows"></div>
     </div>
-    <p class="helper-note" id="helperNote"></p>
 
     <div class="tray">
       <h3>이 주머니에서 뽑힌 구슬</h3>
@@ -335,15 +328,12 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
 <!-- 끝 -->
 <section id="end" class="pop hidden">
   <h2 id="endTitle">🏆 우승!</h2>
-  <p class="lead" id="endLead"></p>
   <div class="podium" id="podium"></div>
 
   <div class="lesson">
     <h3>유리한 내기는 어떻게 알아볼까?</h3>
     <div class="formula">이 색이 나올 확률 × 배당</div>
-    <p>이 값이 <b style="color:var(--good)">1보다 크면 유리</b>, 1이면 본전, <b style="color:var(--bad)">1보다 작으면 불리</b>한 내기예요.
-      예를 들어 남은 구슬 6개 중 노랑이 2개이고 배당이 ×6이면, 2/6 × 6 = 2라서 아주 유리해요.
-      같은 내기를 여러 번 하면 건 칩의 평균 2배를 돌려받는다는 뜻이에요.</p>
+    <p>이 값이 <b style="color:var(--good)">1보다 크면 유리</b>, 1이면 본전, <b style="color:var(--bad)">1보다 작으면 불리</b>한 내기예요.</p>
     <p id="bestMoment"></p>
   </div>
 
@@ -359,7 +349,6 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
 <div class="overlay hidden" id="bagModal">
   <div class="modal pop">
     <h2 id="bagModalTitle">새 주머니 등장!</h2>
-    <p id="bagModalText"></p>
     <div class="rows" id="bagModalRows"></div>
     <button class="btn main" id="bagModalOk">시작하기</button>
   </div>
@@ -440,7 +429,6 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
     const b = G.bags[G.bagIdx];
     G.bag = { name: b.name, init: { ...b.set }, left: { ...b.set }, drawn: [], drawNo: 0 };
     $('bagModalTitle').textContent = G.bagIdx === 0 ? `첫 번째 주머니: ${b.name}` : `새 주머니 등장! ${b.name}`;
-    $('bagModalText').textContent = '구슬 12개가 들어 있어요. 배당은 12 ÷ (처음 개수)로 정해져요.';
     $('bagModalRows').innerHTML = colorsIn().map((c) => `
       <div class="crow"><div class="tag">${mb(c)}<span>${COLORS[c]}<br><span class="mult">×${mult(c)}</span></span></div>
         <div><div class="balls">${Array.from({ length: G.bag.init[c] }, () => mb(c)).join('')}</div>
@@ -573,11 +561,8 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
         <div><div class="balls">${balls}</div>
         <div class="num"><span>남은 <b>${left}</b>/${init}개</span>${help}</div></div></div>`;
     }).join('');
-    $('helperNote').textContent = cfg.helper
-      ? '확률 도우미: (남은 개수 ÷ 남은 전체) × 배당이 1보다 크면 유리한 내기예요.'
-      : `남은 구슬은 모두 ${lt}개. 어떤 색이 나올 확률이 가장 높을까요? 배당까지 생각해 보세요!`;
 
-    $('tray').innerHTML = b.drawn.length ? b.drawn.map((c) => mb(c)).join('') : '<span class="empty">아직 뽑힌 구슬이 없어요</span>';
+    $('tray').innerHTML = b.drawn.length ? b.drawn.map((c) => mb(c)).join('') : '';
 
     // 플레이어
     const curPi = G.phase === 'bet' ? G.order[G.betTurn] : -1;
@@ -606,7 +591,6 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
       const maxAmt = Math.min(MAX_BET, p.chips);
       box.innerHTML = `
         <h2 style="color:${p.color}">${esc(p.name)}의 차례</h2>
-        <p class="hint">어떤 색 구슬이 나올까요? 색을 고르고 칩을 거세요.</p>
         <div class="colors">${colorsIn().map((c) => {
           const v = evOf(c);
           const help = cfg.helper ? `<small><span class="ev ${evClass(v)}">${evLabel(v)} ${v.toFixed(2)}</span></small>` : `<small>남은 ${G.bag.left[c]}개</small>`;
@@ -616,7 +600,7 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
           <div class="step"><button id="minus" ${sel.amt <= 1 ? 'disabled' : ''}>−</button><output>${sel.amt}</output><button id="plus" ${sel.amt >= maxAmt ? 'disabled' : ''}>+</button></div>
           <span style="font-size:13px;color:var(--muted)">최대 ${maxAmt}칩</span>
         </div>
-        <p class="preview">${sel.color ? `${COLORS[sel.color]}이 나오면 <b>${sel.amt * mult(sel.color)}칩</b>을 돌려받아요 (+${sel.amt * mult(sel.color) - sel.amt})` : '색을 먼저 골라 주세요'}</p>
+        <p class="preview">${sel.color ? `${COLORS[sel.color]}이 나오면 <b>${sel.amt * mult(sel.color)}칩</b>을 돌려받아요 (+${sel.amt * mult(sel.color) - sel.amt})` : ''}</p>
         <button class="btn main" id="betOk" ${sel.color ? '' : 'disabled'} style="width:100%">${sel.color ? `${COLORS[sel.color]}에 ${sel.amt}칩 걸기` : '색을 고르세요'}</button>`;
       box.querySelectorAll('.cbtn').forEach((b) => { b.onclick = () => { sel.color = b.dataset.c; renderBetbox(); }; });
       $('minus').onclick = () => { sel.amt = Math.max(1, sel.amt - 1); renderBetbox(); };
@@ -625,7 +609,6 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
     } else if (G.phase === 'draw' || G.phase === 'drawing') {
       box.innerHTML = `
         <h2>모두 걸었어요!</h2>
-        <p class="hint">두근두근… 주머니에서 구슬 하나를 꺼내요.</p>
         <button class="btn pouchy big" id="drawBtn" style="width:100%" ${G.phase === 'drawing' ? 'disabled' : ''}>${G.phase === 'drawing' ? '꺼내는 중…' : '구슬 뽑기!'}</button>`;
       if (G.phase === 'draw') $('drawBtn').onclick = draw;
     } else if (G.phase === 'result') {
@@ -651,7 +634,6 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
     const top = ranked[0].chips;
     const winners = ranked.filter((p) => p.chips === top);
     $('endTitle').textContent = winners.length > 1 ? '🏆 공동 우승!' : `🏆 ${winners[0].name} 우승!`;
-    $('endLead').textContent = `${G.history.length}번 뽑는 동안 칩을 가장 많이 모았어요.`;
     let rank = 0, prev = null;
     $('podium').innerHTML = ranked.map((p, k) => {
       if (p.chips !== prev) { rank = k + 1; prev = p.chips; }
