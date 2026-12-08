@@ -634,7 +634,7 @@ h1 .m:nth-child(2) { color: #3d8bff; transform: rotate(3deg); }
       const lastOfBag = G.bag.drawNo >= DRAWS_PER_BAG;
       const lastOfGame = lastOfBag && G.bagIdx + 1 >= G.bags.length;
       box.innerHTML = `
-        <div class="drawn-big">${mb(d.color)}<div><b>${COLORS[d.color]}!</b><span>뽑기 전 ${COLORS[d.color]}이 나올 확률은 ${d.p}였어요</span></div></div>
+        <div class="drawn-big">${mb(d.color)}<div><b>${COLORS[d.color]}!</b><span>뽑기 전 ${COLORS[d.color]}이 나올 확률: ${d.p}</span></div></div>
         <div class="results">${h.bets.map((r) => `
           <div class="res"><span class="l"><span class="chip" style="background:${r.pcolor};width:18px;height:18px;border-width:2px"></span>${esc(r.name)} · ${mb(r.color)} ${r.amt}칩</span>
           <span class="r ${r.d >= 0 ? 'up' : 'down'}">${r.d >= 0 ? '+' : ''}${r.d}</span></div>`).join('')}</div>
